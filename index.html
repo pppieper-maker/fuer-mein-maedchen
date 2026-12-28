@@ -196,7 +196,7 @@ function frame(){
     });
   }
   lastB=b;
-  var act={},nxt={};
+  var act={},nxt={};/* keine Vorschau: nur gespielte Tasten werden gezeigt */
   if(b<0){
     statusEl.innerHTML='Gleich geht’s los: <b>'+(Math.floor(b)+4)+'</b>';
   }else{
@@ -204,18 +204,6 @@ function frame(){
     var pos=b%L, lap=Math.floor(b/L);
     events.forEach(function(e,i){if(e.t<=pos&&pos<e.t+e.d)act[e.n]={h:e.h,f:e.f,id:lap*1000+i}});
   }
-  var pos2=b<0?-0.0001:b%L;
-  ['r','l'].forEach(function(h){
-    var cand=events.filter(function(e){return e.h===h&&e.t>pos2});
-    if(!cand.length)cand=events.filter(function(e){return e.h===h});
-    if(!cand.length)return;
-    var t0=cand[0].t, wrapped=cand[0].t<=pos2, dt=(wrapped?t0+L:t0)-pos2;
-    cand.forEach(function(e){
-      if(e.t!==t0)return;
-      if(!act[e.n])nxt[e.n]={h:h,f:e.f};
-      else if(dt<=1.01)nxt[e.n]={h:h,f:e.f,again:true};
-    });
-  });
   draw(act,nxt);
   raf=requestAnimationFrame(frame);
 }
@@ -226,19 +214,7 @@ function draw(act,nxt){
     k.rect.setAttribute('fill',a?(k.black?TINTB[a.h]:TINT[a.h]):k.def);
   });
   while(gM.firstChild)gM.removeChild(gM.firstChild);
-  Object.keys(nxt).forEach(function(m){markNext(keys[m],nxt[m])});
   Object.keys(act).forEach(function(m){markNow(keys[m],act[m])});
-}
-function markNext(k,v){
-  var r=k.black?17:23, c=COL[v.h];
-  if(v.again){
-    /* Taste wird gleich noch einmal angeschlagen: gestrichelter Ring um den Kreis */
-    el('circle',{cx:k.cx,cy:k.cy,r:r+9,fill:'none',stroke:c,'stroke-width':4,'stroke-dasharray':'7 5'},gM);
-    return;
-  }
-  el('circle',{cx:k.cx,cy:k.cy,r:r,fill:'#fff',stroke:c,'stroke-width':4,'stroke-dasharray':'7 5',opacity:.9},gM);
-  var t=el('text',{x:k.cx,y:k.cy+1,class:'fn',fill:c},gM);
-  t.style.fontSize=k.black?'22px':'27px';t.textContent=v.f;
 }
 function markNow(k,v){
   var r=k.black?17:23, c=COL[v.h];
