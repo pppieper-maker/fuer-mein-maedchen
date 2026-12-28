@@ -201,8 +201,9 @@ function frame(){
     statusEl.innerHTML='Gleich geht’s los: <b>'+(Math.floor(b)+4)+'</b>';
   }else{
     statusEl.textContent=piece.title;
+    /* Anzeige höchstens einen Schlag lang, auch wenn der Ton länger klingt */
     var pos=b%L, lap=Math.floor(b/L);
-    events.forEach(function(e,i){if(e.t<=pos&&pos<e.t+e.d)act[e.n]={h:e.h,f:e.f,id:lap*1000+i}});
+    events.forEach(function(e,i){if(e.t<=pos&&pos<e.t+Math.min(e.d,1))act[e.n]={h:e.h,f:e.f,id:lap*1000+i}});
   }
   draw(act,nxt);
   raf=requestAnimationFrame(frame);
