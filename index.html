@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Für mein Mädchen</title>
-<meta name="claude:search" content="Eine Klavier Lern App mit großer Klaviatur. Farbige Kreise mit Fingerzahlen zeigen, welche Taste mit welcher Hand gespielt wird, rechte Hand blau, linke Hand orange. Übt wird Carol of the Bells mit zwei Riffs, Tempo in drei Stufen und abschaltbarem Ton. Schlichtes helles Design, ähnlich einem Synthesia Lernvideo.">
+<meta name="claude:search" content="Eine Klavier Lern App mit großer Klaviatur. Farbige Kreise mit Fingerzahlen zeigen, welche Taste mit welcher Hand gespielt wird, rechte Hand blau, linke Hand orange. Stücke werden als Datei geladen, zum Beispiel Carol of the Bells. Tempo in drei Stufen, abschaltbarer Ton, Vollbild. Schlichtes helles Design, ähnlich einem Synthesia Lernvideo.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#faf7f2">
 <style>
 :root{--bg:#faf7f2;--ink:#2b2622;--mute:#7a7068;--rh:#1f6feb;--lh:#e67700;--card:#fff;--line:#e3dccf}
 *{box-sizing:border-box}
@@ -14,52 +16,58 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple
 </head>
 <body>
 <style>
-header{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 12px 4px}
-h1{margin:0 auto;width:100%;text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(30px,4.5vw,52px);letter-spacing:.02em}
-.legend{display:flex;justify-content:center;gap:28px;font-size:18px;color:var(--mute);padding:4px 0 0}
-.dot{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:8px}
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100dvh;height:100dvh;overflow-x:hidden}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:8px 16px 2px}
+h1{margin:0;text-align:center;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(26px,3.6vw,44px);letter-spacing:.02em;white-space:nowrap}
+.legend{display:flex;flex-direction:column;gap:2px;font-size:16px;color:var(--mute)}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:8px}
+.right{justify-self:end;display:flex;align-items:center;gap:12px;min-width:0}
+#status{font-family:Georgia,serif;font-size:20px;color:var(--mute);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status b{font-size:36px;color:var(--ink);font-weight:600}
+#fs{min-height:44px;padding:6px 14px;font-size:17px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;cursor:pointer}
+@media (max-width:760px){.bar{grid-template-columns:1fr}.legend{flex-direction:row;justify-content:center;gap:18px}.right{justify-self:center}h1{white-space:normal}}
 </style>
-<header>
-  <h1>Für mein Mädchen</h1>
+<header class="bar">
   <div class="legend"><span><i class="dot" style="background:var(--rh)"></i>Rechte Hand</span><span><i class="dot" style="background:var(--lh)"></i>Linke Hand</span></div>
+  <h1>Für mein Mädchen</h1>
+  <div class="right"><span id="status">Kein Stück geladen</span><button id="fs" type="button">Vollbild</button></div>
 </header>
 
 <style>
-.stage{max-width:1500px;margin:0 auto;padding:0 12px}
-#status{height:64px;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,3vw,34px);color:var(--mute);font-family:Georgia,serif}
-#status b{font-size:clamp(38px,5vw,56px);color:var(--ink);font-weight:600}
-#kb{display:block;width:100%;height:auto;touch-action:manipulation}
+.stage{flex:1 1 auto;min-height:240px;max-width:1500px;width:100%;margin:0 auto;padding:0 12px;display:flex}
+#kb{display:block;width:100%;height:100%;touch-action:manipulation}
 .wk{stroke:#8c8378;stroke-width:1.5}
 .bk{stroke:#000;stroke-width:1}
 .lab{font:600 19px system-ui,sans-serif;fill:#6a6158;text-anchor:middle;pointer-events:none}
 .lab.b{fill:#fff;font-size:18px}
 .fn{font:700 27px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .3s ease-out}
+.rip{transform-box:fill-box;transform-origin:center;animation:rip .7s ease-out forwards}
+@keyframes pop{0%{transform:scale(.45);opacity:.3}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+@keyframes rip{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.4);opacity:0}}
 </style>
 <main class="stage">
-  <div id="status">Wähle unten aus und drücke Start</div>
   <svg id="kb" viewBox="0 0 1020 320" role="img" aria-label="Klaviatur"></svg>
 </main>
 
 <style>
-.panel{max-width:1500px;margin:14px auto 28px;padding:0 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.grp h2{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.panel{flex:0 0 auto;max-width:1500px;width:100%;margin:6px auto 10px;padding:0 12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:stretch}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.grp h2{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{flex:1 1 auto;min-height:56px;padding:8px 14px;font-size:20px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;cursor:pointer}
+.seg button{flex:1 1 auto;min-height:50px;padding:6px 14px;font-size:19px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.go{grid-column:1/-1;display:flex}
-#go{flex:1;min-height:72px;font-size:28px;font-weight:600;border:0;border-radius:16px;background:var(--rh);color:#fff;cursor:pointer}
+#go{min-width:170px;font-size:28px;font-weight:600;border:0;border-radius:14px;background:var(--rh);color:#fff;cursor:pointer}
 #go.run{background:#b3261e}
-.hint{grid-column:1/-1;text-align:center;color:var(--mute);font-size:16px;margin:0}
-#piece{margin-top:10px;font-size:19px;color:var(--mute)}
-#piece.ok{color:var(--ink);font-weight:600}
-#piece.err{color:#b3261e}
+#piece{margin-top:6px;font-size:15px;color:#b3261e;max-width:230px}
+#piece:empty{display:none}
 </style>
 <section class="panel">
   <div class="grp"><h2>Stück</h2><div class="seg">
     <button id="load" type="button">Stück laden</button></div>
     <input id="file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
-    <div id="piece">Noch kein Stück geladen</div></div>
+    <div id="piece"></div></div>
   <div class="grp"><h2>Linke Hand</h2><div class="seg" id="g-lh">
     <button data-v="0" aria-pressed="true">Aus</button>
     <button data-v="1" aria-pressed="false">1 Taste</button>
@@ -69,11 +77,10 @@ h1{margin:0 auto;width:100%;text-align:center;font-family:Georgia,"Times New Rom
     <button data-v="72" aria-pressed="false">Normal</button>
     <button data-v="48" aria-pressed="true">Langsam</button>
     <button data-v="32" aria-pressed="false">Sehr langsam</button></div></div>
-  <div class="grp"><h2>Ton (App spielt mit)</h2><div class="seg" id="g-sound">
+  <div class="grp"><h2>Ton</h2><div class="seg" id="g-sound">
     <button data-v="1" aria-pressed="true">An</button>
     <button data-v="0" aria-pressed="false">Aus</button></div></div>
-  <div class="go"><button id="go">Start</button></div>
-  <p class="hint">Stück laden: Datei aus dem Ordner „Für mein Mädchen“ im Google Drive wählen. Die Tasten sind auch antippbar. B ist die schwarze Taste links neben H.</p>
+  <button id="go" type="button">Start</button>
 </section>
 
 <script>
@@ -176,7 +183,7 @@ function start(){
 }
 function stop(){
   running=false;cancelAnimationFrame(raf);goBtn.textContent='Start';goBtn.classList.remove('run');
-  statusEl.textContent='Wähle unten aus und drücke Start';draw({},{});
+  statusEl.textContent=piece?piece.title:'Kein Stück geladen';draw({},{});
 }
 function frame(){
   if(!running)return;
@@ -194,16 +201,20 @@ function frame(){
     statusEl.innerHTML='Gleich geht’s los: <b>'+(Math.floor(b)+4)+'</b>';
   }else{
     statusEl.textContent=piece.title;
-    var pos=b%L;
-    events.forEach(function(e){if(e.t<=pos&&pos<e.t+e.d)act[e.n]={h:e.h,f:e.f}});
+    var pos=b%L, lap=Math.floor(b/L);
+    events.forEach(function(e,i){if(e.t<=pos&&pos<e.t+e.d)act[e.n]={h:e.h,f:e.f,id:lap*1000+i}});
   }
   var pos2=b<0?-0.0001:b%L;
   ['r','l'].forEach(function(h){
     var cand=events.filter(function(e){return e.h===h&&e.t>pos2});
     if(!cand.length)cand=events.filter(function(e){return e.h===h});
     if(!cand.length)return;
-    var t0=cand[0].t;
-    cand.forEach(function(e){if(e.t===t0&&!act[e.n])nxt[e.n]={h:h,f:e.f}});
+    var t0=cand[0].t, wrapped=cand[0].t<=pos2, dt=(wrapped?t0+L:t0)-pos2;
+    cand.forEach(function(e){
+      if(e.t!==t0)return;
+      if(!act[e.n])nxt[e.n]={h:h,f:e.f};
+      else if(dt<=1.01)nxt[e.n]={h:h,f:e.f,again:true};
+    });
   });
   draw(act,nxt);
   raf=requestAnimationFrame(frame);
@@ -215,13 +226,27 @@ function draw(act,nxt){
     k.rect.setAttribute('fill',a?(k.black?TINTB[a.h]:TINT[a.h]):k.def);
   });
   while(gM.firstChild)gM.removeChild(gM.firstChild);
-  Object.keys(nxt).forEach(function(m){mark(keys[m],nxt[m],true)});
-  Object.keys(act).forEach(function(m){mark(keys[m],act[m],false)});
+  Object.keys(nxt).forEach(function(m){markNext(keys[m],nxt[m])});
+  Object.keys(act).forEach(function(m){markNow(keys[m],act[m])});
 }
-function mark(k,v,ghost){
+function markNext(k,v){
   var r=k.black?17:23, c=COL[v.h];
-  var circ=el('circle',{cx:k.cx,cy:k.cy,r:r,fill:ghost?'#fff':c,stroke:c,'stroke-width':ghost?4:0,'stroke-dasharray':ghost?'7 5':'0',opacity:ghost?.9:1},gM);
-  var t=el('text',{x:k.cx,y:k.cy+1,class:'fn',fill:ghost?c:'#fff'},gM);
+  if(v.again){
+    /* Taste wird gleich noch einmal angeschlagen: gestrichelter Ring um den Kreis */
+    el('circle',{cx:k.cx,cy:k.cy,r:r+9,fill:'none',stroke:c,'stroke-width':4,'stroke-dasharray':'7 5'},gM);
+    return;
+  }
+  el('circle',{cx:k.cx,cy:k.cy,r:r,fill:'#fff',stroke:c,'stroke-width':4,'stroke-dasharray':'7 5',opacity:.9},gM);
+  var t=el('text',{x:k.cx,y:k.cy+1,class:'fn',fill:c},gM);
+  t.style.fontSize=k.black?'22px':'27px';t.textContent=v.f;
+}
+function markNow(k,v){
+  var r=k.black?17:23, c=COL[v.h];
+  /* Jeder neue Anschlag zeichnet den Kreis neu: er springt auf, und ein Ring breitet sich aus */
+  el('circle',{cx:k.cx,cy:k.cy,r:r,fill:'none',stroke:c,'stroke-width':5,class:'rip'},gM);
+  var g=el('g',{class:'pop'},gM);
+  el('circle',{cx:k.cx,cy:k.cy,r:r,fill:c},g);
+  var t=el('text',{x:k.cx,y:k.cy+1,class:'fn',fill:'#fff'},g);
   t.style.fontSize=k.black?'22px':'27px';t.textContent=v.f;
 }
 
@@ -244,18 +269,33 @@ fileIn.addEventListener('change',function(){
     try{
       var p=parsePiece(r.result);
       if(running)stop();
-      piece=p;pieceEl.className='ok';pieceEl.textContent=p.title;
+      piece=p;pieceEl.textContent='';statusEl.textContent=p.title;
     }catch(e){
-      pieceEl.className='err';pieceEl.textContent='Diese Datei kann ich nicht laden: '+(e&&e.message?e.message:'Fehler');
+      pieceEl.textContent='Diese Datei kann ich nicht laden: '+(e&&e.message?e.message:'Fehler');
     }
   };
-  r.onerror=function(){pieceEl.className='err';pieceEl.textContent='Die Datei konnte nicht gelesen werden'};
+  r.onerror=function(){pieceEl.textContent='Die Datei konnte nicht gelesen werden'};
   r.readAsText(f);
 });
 group('g-lh','lh',String,function(v){sel.lh=v;restartIfRunning()});
 group('g-tempo','bpm',Number,function(v){var b=beatNow();sel.bpm=v;if(running){anchorB=b;anchorT=performance.now()}});
 group('g-sound','sound',String,function(v){sound=v==='1';ctx()});
 goBtn.addEventListener('click',function(){running?stop():start()});
+/* Vollbild: Browser erlauben es nur nach einem Fingertipp. Erster Tipp schaltet ein, Knopf wechselt. */
+var fsBtn=document.getElementById('fs'), de=document.documentElement, triedFs=false;
+function inFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function goFs(){
+  try{var f=de.requestFullscreen||de.webkitRequestFullscreen;if(f){var p=f.call(de);if(p&&p.catch)p.catch(function(){})}}catch(e){}
+}
+function leaveFs(){
+  try{var f=document.exitFullscreen||document.webkitExitFullscreen;if(f){var p=f.call(document);if(p&&p.catch)p.catch(function(){})}}catch(e){}
+}
+function fsLabel(){fsBtn.textContent=inFs()?'Vollbild beenden':'Vollbild'}
+if(!(de.requestFullscreen||de.webkitRequestFullscreen))fsBtn.style.display='none';
+fsBtn.addEventListener('click',function(e){e.stopPropagation();triedFs=true;inFs()?leaveFs():goFs()});
+document.addEventListener('fullscreenchange',fsLabel);
+document.addEventListener('webkitfullscreenchange',fsLabel);
+document.addEventListener('pointerdown',function(){if(!triedFs&&!inFs()){triedFs=true;goFs()}},{once:false});
 draw({},{});
 })();
 </script>
