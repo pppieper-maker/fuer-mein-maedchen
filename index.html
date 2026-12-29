@@ -77,9 +77,11 @@ h1{margin:0;text-align:center;font-family:Georgia,"Times New Roman",serif;font-w
     <button data-v="72" aria-pressed="false">Normal</button>
     <button data-v="48" aria-pressed="true">Langsam</button>
     <button data-v="32" aria-pressed="false">Sehr langsam</button></div></div>
-  <div class="grp"><h2>Ton</h2><div class="seg" id="g-sound">
-    <button data-v="1" aria-pressed="true">An</button>
-    <button data-v="0" aria-pressed="false">Aus</button></div></div>
+  <div class="grp"><h2>Ton der App</h2><div class="seg" id="g-sound">
+    <button data-v="rl" aria-pressed="true">Beide</button>
+    <button data-v="r" aria-pressed="false">Nur rechts</button>
+    <button data-v="l" aria-pressed="false">Nur links</button>
+    <button data-v="" aria-pressed="false">Aus</button></div></div>
   <button id="go" type="button">Start</button>
 </section>
 
@@ -137,7 +139,7 @@ function rangeFor(notesList){
 /* Stück aus Datei: Noten als [Start im Takt, Dauer, MIDI Ton, Finger]. */
 var piece=null, pieceEl=document.getElementById('piece');
 var sel={lh:'0',bpm:48};
-var sound=true, events=[], L=0;
+var sound='rl', events=[], L=0;
 function notes(arr,what){
   if(!Array.isArray(arr))throw new Error(what+' fehlt');
   return arr.map(function(a){
@@ -227,7 +229,7 @@ function frame(){
   for(var k=Math.max(0,k0);k<=k1;k++){
     events.forEach(function(e){
       var tt=e.t+k*L;
-      if(tt>lastB&&tt<=b&&b-tt<.6&&sound)ping(e.n,Math.min(2.5,Math.max(.7,e.d*60/sel.bpm+.4)),e.h==='l'?.55:.5);
+      if(tt>lastB&&tt<=b&&b-tt<.6&&sound.indexOf(e.h==='l'?'l':'r')>=0)ping(e.n,Math.min(2.5,Math.max(.7,e.d*60/sel.bpm+.4)),e.h==='l'?.55:.5);
     });
   }
   lastB=b;
@@ -310,7 +312,7 @@ function applyPiece(){
 }
 group('g-lh','lh',String,function(v){sel.lh=v;restartIfRunning()});
 group('g-tempo','bpm',Number,function(v){var b=beatNow();sel.bpm=v;if(running){anchorB=b;anchorT=performance.now()}});
-group('g-sound','sound',String,function(v){sound=v==='1';ctx()});
+group('g-sound','sound',String,function(v){sound=v;ctx()});
 goBtn.addEventListener('click',function(){running?stop():start()});
 /* Vollbild: Browser erlauben es nur nach einem Fingertipp. Erster Tipp schaltet ein, Knopf wechselt. */
 var fsBtn=document.getElementById('fs'), de=document.documentElement, triedFs=false;
