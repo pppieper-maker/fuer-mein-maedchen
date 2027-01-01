@@ -138,7 +138,7 @@ function rangeFor(notesList){
 
 /* Stück aus Datei: Noten als [Start im Takt, Dauer, MIDI Ton, Finger]. */
 var piece=null, pieceEl=document.getElementById('piece');
-var sel={lh:'0',bpm:48};
+var sel={lh:'0',bpm:48}, tf=1;
 var sound='rl', events=[], L=0;
 function notes(arr,what){
   if(!Array.isArray(arr))throw new Error(what+' fehlt');
@@ -161,7 +161,7 @@ function parsePiece(text){
     if(!abs.length)throw new Error('Keine Noten vorhanden');
     var end=0;abs.forEach(function(x){if(x.t+x.d>end)end=x.t+x.d});
     var bars=j.takte>0?j.takte:Math.ceil(end/per-1e-9);
-    var LL=Number(j.laenge)>0?Number(j.laenge):bars*per;return {v2:true,title:String(j.titel||'Stück'),per:per,abs:abs,L:Math.max(LL,end)};
+    var LL=Number(j.laenge)>0?Number(j.laenge):bars*per;return {v2:true,tf:(Number(j.tempo)>0?Number(j.tempo):1),title:String(j.titel||'Stück'),per:per,abs:abs,L:Math.max(LL,end)};
   }
   Object.keys(j.muster||{}).forEach(function(k){pats[k]=notes(j.muster[k],'Muster '+k)});
   Object.keys(j.links||{}).forEach(function(k){lhs[k]=notes(j.links[k],'Links '+k)});
@@ -211,7 +211,7 @@ function tick(){
 /* Ablauf */
 var running=false, anchorT=0, anchorB=-3, lastB=-3.0001, raf=0, cin=3;
 var statusEl=document.getElementById('status'), goBtn=document.getElementById('go');
-function beatNow(){return anchorB+(performance.now()-anchorT)*sel.bpm/60000}
+function beatNow(){return anchorB+(performance.now()-anchorT)*sel.bpm*tf/60000}
 function start(){
   if(!piece){statusEl.textContent='Bitte zuerst ein Stück laden';return}
   build();ctx();running=true;cin=Math.max(2,Math.round(piece.per));anchorT=performance.now();anchorB=-cin;lastB=-cin-0.0001;sig='';
@@ -229,7 +229,7 @@ function frame(){
   for(var k=Math.max(0,k0);k<=k1;k++){
     events.forEach(function(e){
       var tt=e.t+k*L;
-      if(tt>lastB&&tt<=b&&b-tt<.6&&sound.indexOf(e.h==='l'?'l':'r')>=0)ping(e.n,Math.min(2.5,Math.max(.7,e.d*60/sel.bpm+.4)),e.h==='l'?.55:.5);
+      if(tt>lastB&&tt<=b&&b-tt<.6&&sound.indexOf(e.h==='l'?'l':'r')>=0)ping(e.n,Math.min(2.5,Math.max(.7,e.d*60/(sel.bpm*tf)+.4)),e.h==='l'?.55:.5);
     });
   }
   lastB=b;
@@ -292,6 +292,7 @@ fileIn.addEventListener('change',function(){
   r.readAsText(f);
 });
 function applyPiece(){
+  tf=piece.tf||1;
   var lhBox=document.getElementById('g-lh'), btns=lhBox.querySelectorAll('button');
   var list=piece.v2?piece.abs:piece.folge.reduce(function(acc,k){return acc.concat(piece.pats[k])},[]);
   Object.keys(piece.lhs||{}).forEach(function(k){list=list.concat(piece.lhs[k])});
